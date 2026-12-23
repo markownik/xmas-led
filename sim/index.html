@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas light driver: mode simulator</title>
+<style>
+  :root {
+    --bg: #0a0e12; --panel: #121920; --line: #232e38; --text: #ebe6dc; --dim: #8b97a1;
+    --a: #ffb454; --b: #6fd3ff; --ok: #7fd18b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
+  p.lead { margin: 0 0 14px; color: var(--dim); max-width: 78ch; }
+  #scene { width: 100%; height: 340px; display: block; border-radius: 10px;
+           background: radial-gradient(ellipse at 50% 0%, #131c24 0%, #070a0d 75%); }
+  .cols { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); gap: 16px; margin-top: 16px; }
+  @media (max-width: 820px) { .cols { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+  .panel h2 { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+              color: var(--dim); margin: 0 0 10px; }
+  .mode { display: grid; grid-template-columns: 22px 1fr; gap: 2px 8px; align-items: start;
+          padding: 7px 8px; border-radius: 7px; cursor: pointer; border: 1px solid transparent; }
+  .mode:hover { background: #18212a; }
+  .mode.playing { border-color: var(--a); background: #1b2026; }
+  .mode input { margin: 3px 0 0; width: 16px; height: 16px; accent-color: var(--a); cursor: pointer; }
+  .mode .name { font-weight: 600; }
+  .mode .name small { font-weight: 400; color: var(--dim); margin-left: 6px; }
+  .mode .desc { grid-column: 2; color: var(--dim); font-size: 13px; }
+  .sep { font-size: 12px; color: var(--dim); letter-spacing: .06em; text-transform: uppercase;
+         margin: 12px 8px 4px; }
+  .device { display: flex; align-items: center; gap: 14px; }
+  #btn { width: 76px; height: 76px; flex: none; border-radius: 50%; border: 3px solid #3a4651;
+         background: radial-gradient(circle at 35% 30%, #4b5761, #20272e); color: var(--text);
+         font: inherit; font-weight: 600; cursor: pointer; }
+  #btn:active { transform: translateY(2px); background: radial-gradient(circle at 35% 30%, #37414a, #171c21); }
+  #now { font-size: 17px; font-weight: 600; }
+  #nowsub { color: var(--dim); font-size: 13px; }
+  label.row { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--dim); font-size: 13px; }
+  select { background: #0d1318; color: var(--text); border: 1px solid var(--line); border-radius: 6px;
+           padding: 5px 8px; font: inherit; }
+  #scope { width: 100%; height: 110px; display: block; margin-top: 12px; border-radius: 6px; background: #0b1015; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--dim); margin-top: 6px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
+  #count { font-weight: 600; }
+  #count.ok { color: var(--ok); }
+  textarea { width: 100%; height: 84px; margin-top: 8px; resize: vertical; background: #0d1318;
+             color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 8px;
+             font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; }
+  button.small { margin-top: 8px; background: #1d2730; color: var(--text); border: 1px solid var(--line);
+                 border-radius: 6px; padding: 6px 12px; font: inherit; cursor: pointer; }
+  button.small:hover { background: #25313c; }
+  .note { color: var(--dim); font-size: 13px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Christmas light driver: mode simulator</h1>
+  <p class="lead">Your string has two halves wired back to back, so the driver can only set two
+    brightness levels: half A and half B. Every mode below is a pattern on those two levels. Click a
+    mode to watch it, tick the ones you want on the button, then paste the list at the bottom back to me.</p>
+
+  <canvas id="scene"></canvas>
+
+  <div class="cols">
+    <section class="panel">
+      <h2>Modes to choose from</h2>
+      <div id="modes"></div>
+    </section>
+
+    <div>
+      <section class="panel">
+        <h2>The driver's button</h2>
+        <div class="device">
+          <button id="btn" title="Steps through the ticked modes, like the real button">MODE</button>
+          <div>
+            <div id="now">–</div>
+            <div id="nowsub"></div>
+          </div>
+        </div>
+        <label class="row">LED colours
+          <select id="colours">
+            <option value="warm">all warm white</option>
+            <option value="warmcool">A warm white, B cool white</option>
+            <option value="multi">multicolour</option>
+            <option value="warmmulti">A warm white, B multicolour</option>
+          </select>
+        </label>
+        <canvas id="scope"></canvas>
+        <div class="legend">
+          <span><i style="background:var(--a)"></i>half A</span>
+          <span><i style="background:var(--b)"></i>half B</span>
+          <span>last 6 seconds</span>
+        </div>
+      </section>
+
+      <section class="panel" style="margin-top:16px">
+        <h2>Your choice</h2>
+        <div><span id="count">0</span> ticked. The button will step through them in this order.</div>
+        <textarea id="out" readonly></textarea>
+        <button class="small" id="copy">Copy</button>
+        <div class="note">The simulator runs the same integer maths as the firmware, 100 steps a second,
+          so timing and shapes match what the board will do. Real LEDs will look a little harsher at the
+          very dim end.</div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script id="engine">
+// ---------------------------------------------------------------------------------------------
+// Pattern engine. Integer maths only, one step = 10 ms. firmware/patterns.c is a line-for-line
+// port of this block; firmware/test/compare.sh checks that both give identical output.
+// Levels a and b are 0..255 "how bright it looks"; the firmware squares them to get pulse width.
+// ---------------------------------------------------------------------------------------------
+"use strict";
+const COS = (function () {           // raised cosine, COS[0] = 0, COS[128] = 255
+  const c = new Uint8Array(256);
+  for (let i = 0; i < 256; i++) c[i] = Math.round(127.5 - 127.5 * Math.cos(2 * Math.PI * i / 256));
+  return c;
+})();
+
+const P = { STEADY: 0, DIM: 1, CROSSFADE: 2, BREATHE: 3, SLOWFADE: 4, WAVES: 5, SLOWALT: 6, FLICKER: 7,
+            TWINKLE: 8, FASTX: 9, ALTERNATE: 10, SEQ: 11, CHASE: 12, ACCEL: 13, FLASH: 14, HEART: 15,
+            SPARKLE: 16, AONLY: 17, BONLY: 18, COMBO: 19 };
+const COMBO_TICKS = 1200;            // 12 s per mode in "combination"
+
+function engNew() {
+  return { a: 0, b: 0, ph: 0, rng: 0xACE1, iv: 0, ca: 0, cb: 0,
+           g: [{ l: 0, t: 0, c: 0 }, { l: 0, t: 0, c: 0 }], sub: 0, subT: 0 };
+}
+function engReset(S) {               // restart the running pattern (the random generator keeps going)
+  S.ph = 0; S.iv = 0; S.ca = 0; S.cb = 0;
+  for (let i = 0; i < 2; i++) { S.g[i].l = 0; S.g[i].t = 0; S.g[i].c = 0; }
+}
+function rnd(S) {                    // 16-bit xorshift, returns 0..255
+  let x = S.rng;
+  x ^= (x << 7) & 0xFFFF; x ^= x >> 9; x ^= (x << 8) & 0xFFFF;
+  S.rng = x;
+  return x & 0xFF;
+}
+function flickerStep(S, g) {         // wander towards a random level at a random speed
+  if (g.l === g.t) {
+    g.t = 110 + ((rnd(S) * 145) >> 8);
+    g.c = 2 + (rnd(S) & 7);
+  }
+  if (g.l < g.t) g.l = (g.t - g.l > g.c) ? g.l + g.c : g.t;
+  else           g.l = (g.l - g.t > g.c) ? g.l - g.c : g.t;
+  return g.l;
+}
+function twinkleStep(S, g) {         // full on, with a 250 ms dip now and then
+  let v = 255;
+  if (g.c === 0) { if (rnd(S) < 4) g.c = 25; }
+  if (g.c > 0) { v = 255 - ((COS[(g.c * 10) & 255] * 200) >> 8); g.c--; }
+  return v;
+}
+function sparkleStep(S, g) {         // random flash, then decay towards a faint glow
+  if (rnd(S) < 8) g.l = 255;
+  else { g.l -= g.l >> 2; if (g.l < 8) g.l = 8; }
+  return g.l;
+}
+function pat(S, m) {
+  let a = 0, b = 0, p, v;
+  switch (m) {
+    case P.STEADY: a = 255; b = 255; break;
+    case P.DIM:    a = 110; b = 110; break;
+    case P.CROSSFADE:
+      a = COS[S.ph >> 8]; b = 255 - a; S.ph = (S.ph + 109) & 0xFFFF; break;      // 6.0 s
+    case P.FASTX:
+      a = COS[S.ph >> 8]; b = 255 - a; S.ph = (S.ph + 437) & 0xFFFF; break;      // 1.5 s
+    case P.BREATHE:
+      v = 60 + ((COS[S.ph >> 8] * 195) >> 8); a = v; b = v;
+      S.ph = (S.ph + 131) & 0xFFFF; break;                                       // 5.0 s
+    case P.SLOWFADE:
+      v = COS[S.ph >> 8]; v += v >> 1; if (v > 255) v = 255; a = v; b = v;
+      S.ph = (S.ph + 94) & 0xFFFF; break;                                        // 7.0 s
+    case P.WAVES:
+      p = S.ph >> 8; a = COS[p]; b = COS[(p + 192) & 255];
+      S.ph = (S.ph + 187) & 0xFFFF; break;                                       // 3.5 s
+    case P.SLOWALT:
+      p = S.ph >> 8;
+      if (p < 128) a = COS[(p << 1) & 255]; else b = COS[((p - 128) << 1) & 255];
+      S.ph = (S.ph + 82) & 0xFFFF; break;                                        // 8.0 s
+    case P.FLICKER: a = flickerStep(S, S.g[0]); b = flickerStep(S, S.g[1]); break;
+    case P.TWINKLE: a = twinkleStep(S, S.g[0]); b = twinkleStep(S, S.g[1]); break;
+    case P.SPARKLE: a = sparkleStep(S, S.g[0]); b = sparkleStep(S, S.g[1]); break;
+    case P.ALTERNATE:
+      a = S.ca ? 0 : 255; b = 255 - a;
+      if (++S.iv >= 50) { S.iv = 0; S.ca ^= 1; } break;
+    case P.SEQ:
+      a = (S.ca < 2) ? 255 : 0; b = (S.ca === 1 || S.ca === 2) ? 255 : 0;
+      if (++S.iv >= 40) { S.iv = 0; S.ca = (S.ca + 1) & 3; } break;
+    case P.CHASE:
+      v = (S.ca & 1) ? 0 : 255;
+      if (S.ca < 6) a = v; else b = v;
+      if (++S.iv >= 8) { S.iv = 0; if (++S.ca >= 12) S.ca = 0; } break;
+    case P.ACCEL:
+      if (S.cb === 0) S.cb = 60;
+      a = S.ca ? 0 : 255; b = 255 - a;
+      if (++S.iv >= S.cb) {
+        S.iv = 0; S.ca ^= 1;
+        S.cb = S.cb - (S.cb >> 3) - 1; if (S.cb < 5) S.cb = 60;
+      } break;
+    case P.FLASH:
+      v = S.ca ? 0 : 255; a = v; b = v;
+      if (++S.iv >= 25) { S.iv = 0; S.ca ^= 1; } break;
+    case P.HEART:
+      v = 16;
+      if (S.iv < 12) v = 16 + ((COS[(S.iv * 21) & 255] * 239) >> 8);
+      else if (S.iv >= 20 && S.iv < 32) v = 16 + ((COS[((S.iv - 20) * 21) & 255] * 239) >> 8);
+      a = v; b = v;
+      if (++S.iv >= 120) S.iv = 0;
+      break;
+    case P.AONLY: a = 255; break;
+    case P.BONLY: b = 255; break;
+  }
+  S.a = a; S.b = b;
+}
+// One 10 ms step of mode m. list = the modes programmed on the button (needed by "combination").
+function engStep(S, m, list) {
+  if (m !== P.COMBO) { pat(S, m); return; }
+  const n = list.length;
+  if (S.subT === 0) {
+    let k = 0;
+    while (k < n && list[S.sub] === P.COMBO) { S.sub = (S.sub + 1) % n; k++; }
+    engReset(S);
+  }
+  pat(S, list[S.sub] === P.COMBO ? P.STEADY : list[S.sub]);
+  if (++S.subT >= COMBO_TICKS) { S.subT = 0; S.sub = (S.sub + 1) % n; }
+}
+function engSelect(S) { engReset(S); S.sub = 0; S.subT = 0; }   // call when the mode changes
+</script>
+
+<script>
+"use strict";
+const INFO = [
+  { sep: "Calm" },
+  { p: P.STEADY,    key: "steady",    name: "Steady on",       on: 1, desc: "Everything on, nothing moves." },
+  { p: P.DIM,       key: "dim",       name: "Steady dim",      on: 0, desc: "Everything on at low brightness, a night light." },
+  { p: P.CROSSFADE, key: "crossfade", name: "Slow crossfade",  on: 1, desc: "The two halves swap smoothly, 6 s a cycle. The calm alternating one." },
+  { p: P.BREATHE,   key: "breathe",   name: "Breathe",         on: 1, desc: "Everything swells and dims together, never fully dark, 5 s a cycle." },
+  { p: P.SLOWFADE,  key: "slowfade",  name: "Slow glow",       on: 0, desc: "Everything fades up, holds, fades to dark, 7 s a cycle." },
+  { p: P.WAVES,     key: "waves",     name: "Waves",           on: 1, desc: "One half follows the other, a rolling motion, 3.5 s a cycle." },
+  { p: P.SLOWALT,   key: "slowalt",   name: "Slow alternate",  on: 1, desc: "One half fades in and out, then the other, dark in between." },
+  { p: P.FLICKER,   key: "flicker",   name: "Candle flicker",  on: 0, desc: "Both halves waver at random, like candlelight." },
+  { p: P.TWINKLE,   key: "twinkle",   name: "Twinkle",         on: 1, desc: "All on, with short random dips." },
+  { sep: "Lively" },
+  { p: P.FASTX,     key: "fastx",     name: "Quick crossfade", on: 0, desc: "The smooth swap, but 1.5 s a cycle." },
+  { p: P.ALTERNATE, key: "alternate", name: "Alternate",       on: 1, desc: "The halves swap sharply every half second." },
+  { p: P.SEQ,       key: "seq",       name: "Step sequence",   on: 0, desc: "A, both, B, dark, in steps." },
+  { p: P.CHASE,     key: "chase",     name: "Chase",           on: 1, desc: "One half flashes three times, then the other." },
+  { p: P.ACCEL,     key: "accel",     name: "Speed-up",        on: 0, desc: "Sharp alternating that gets faster and faster, then starts over." },
+  { p: P.FLASH,     key: "flash",     name: "Flash",           on: 1, desc: "Everything blinks together, twice a second." },
+  { p: P.HEART,     key: "heart",     name: "Heartbeat",       on: 0, desc: "A double pulse, then a pause." },
+  { p: P.SPARKLE,   key: "sparkle",   name: "Sparkle",         on: 0, desc: "Mostly dark, with random bright flashes." },
+  { sep: "Special" },
+  { p: P.AONLY,     key: "a-only",    name: "Half A only",     on: 0, desc: "Only one half lit. Worth having if your two halves are different colours." },
+  { p: P.BONLY,     key: "b-only",    name: "Half B only",     on: 0, desc: "Only the other half lit." },
+  { p: P.COMBO,     key: "combo",     name: "Combination",     on: 1, desc: "Plays every other ticked mode in turn, 12 s each." },
+];
+const MODES = INFO.filter(m => !m.sep);
+const $ = id => document.getElementById(id);
+
+// ---- state ---------------------------------------------------------------------------------
+const S = engNew();
+let playing = MODES.find(m => m.key === "crossfade");
+const chosen = () => MODES.filter(m => m.on);
+const chosenIds = () => chosen().map(m => m.p);
+
+function play(m) {
+  playing = m; engSelect(S);
+  document.querySelectorAll(".mode").forEach(el => el.classList.toggle("playing", el.dataset.key === m.key));
+  $("now").textContent = m.name;
+  const list = chosen(), i = list.indexOf(m);
+  $("nowsub").textContent = i >= 0 ? "button position " + (i + 1) + " of " + list.length : "preview only, not ticked";
+}
+function refreshChoice() {
+  const list = chosen();
+  $("count").textContent = list.length;
+  $("count").className = list.length === 10 ? "ok" : "";
+  $("out").value = "xmas-modes: " + list.map(m => m.key).join(", ") +
+                   "\n\n" + list.map((m, i) => (i + 1) + ". " + m.name).join("\n");
+  play(playing);
+}
+
+// ---- mode list -----------------------------------------------------------------------------
+(function buildList() {
+  const box = $("modes");
+  for (const m of INFO) {
+    if (m.sep) { const d = document.createElement("div"); d.className = "sep"; d.textContent = m.sep; box.appendChild(d); continue; }
+    const row = document.createElement("div");
+    row.className = "mode"; row.dataset.key = m.key;
+    const cb = document.createElement("input");
+    cb.type = "checkbox"; cb.checked = !!m.on; cb.title = "Put this mode on the button";
+    cb.addEventListener("click", e => e.stopPropagation());
+    cb.addEventListener("change", () => { m.on = cb.checked ? 1 : 0; refreshChoice(); });
+    const name = document.createElement("div"); name.className = "name"; name.textContent = m.name;
+    const desc = document.createElement("div"); desc.className = "desc"; desc.textContent = m.desc;
+    row.append(cb, name, desc);
+    row.addEventListener("click", () => play(m));
+    box.appendChild(row);
+  }
+})();
+
+$("btn").addEventListener("click", () => {
+  const list = chosen();
+  if (!list.length) return;
+  play(list[(list.indexOf(playing) + 1) % list.length]);
+});
+$("copy").addEventListener("click", () => {
+  const t = $("out"); t.focus(); t.select();
+  const done = () => { $("copy").textContent = "Copied"; setTimeout(() => $("copy").textContent = "Copy", 1200); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t.value).then(done, () => { document.execCommand("copy"); done(); });
+  else { document.execCommand("copy"); done(); }
+});
+
+// ---- the string of lights ------------------------------------------------------------------
+const cv = $("scene"), cx = cv.getContext("2d");
+const PALETTES = {
+  warm:      { a: ["#ffc98a"], b: ["#ffc98a"] },
+  warmcool:  { a: ["#ffc98a"], b: ["#cfe6ff"] },
+  multi:     { a: ["#ff4a3d", "#3d7bff"], b: ["#3ddc6a", "#ffd23d"] },
+  warmmulti: { a: ["#ffc98a"], b: ["#ff4a3d", "#3ddc6a", "#3d7bff", "#ffd23d"] },
+};
+let W = 0, H = 0, leds = [], wires = [], sprites = {};
+function sprite(col) {
+  if (sprites[col]) return sprites[col];
+  const c = document.createElement("canvas"); c.width = c.height = 128;
+  const g = c.getContext("2d"), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  r.addColorStop(0, "#ffffff"); r.addColorStop(0.08, col); r.addColorStop(0.3, col + "66"); r.addColorStop(1, col + "00");
+  g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+  return sprites[col] = c;
+}
+function layout() {
+  const dpr = window.devicePixelRatio || 1, r = cv.getBoundingClientRect();
+  W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const rows = 4, per = Math.max(10, Math.min(22, Math.round(W / 48)));
+  const pal = PALETTES[$("colours").value];
+  leds = []; wires = [];
+  let n = 0, na = 0, nb = 0;
+  for (let row = 0; row < rows; row++) {
+    const y0 = 34 + row * (H - 110) / (rows - 1), sag = 38, pts = [];
+    for (let k = 0; k <= 40; k++) { const u = k / 40; pts.push([W * (0.04 + 0.92 * u), y0 + sag * 4 * u * (1 - u)]); }
+    wires.push(pts);
+    for (let k = 0; k < per; k++) {
+      const u0 = (k + 0.5) / per, u = row % 2 ? 1 - u0 : u0, isA = n % 2 === 0;
+      const col = isA ? pal.a[na++ % pal.a.length] : pal.b[nb++ % pal.b.length];
+      leds.push({ x: W * (0.04 + 0.92 * u), y: y0 + sag * 4 * u * (1 - u) + 5, isA, col });
+      n++;
+    }
+  }
+}
+function drawScene() {
+  cx.globalCompositeOperation = "source-over";
+  cx.clearRect(0, 0, W, H);
+  cx.strokeStyle = "#1e3526"; cx.lineWidth = 1.5;
+  for (const pts of wires) { cx.beginPath(); pts.forEach((p, i) => i ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1])); cx.stroke(); }
+  for (const L of leds) { cx.fillStyle = "#2a2f33"; cx.beginPath(); cx.arc(L.x, L.y, 3, 0, 6.3); cx.fill(); }
+  cx.globalCompositeOperation = "lighter";
+  for (const L of leds) {
+    const lv = (L.isA ? S.a : S.b) / 255;
+    if (lv <= 0) continue;
+    const size = 26 + 46 * lv;
+    cx.globalAlpha = Math.min(1, 0.15 + lv);
+    cx.drawImage(sprite(L.col), L.x - size / 2, L.y - size / 2, size, size);
+  }
+  cx.globalAlpha = 1;
+}
+
+// ---- scope ---------------------------------------------------------------------------------
+const sc = $("scope"), sx = sc.getContext("2d"), HIST = 600, hist = new Uint8Array(HIST * 2);
+let hpos = 0;
+function drawScope() {
+  const dpr = window.devicePixelRatio || 1, r = sc.getBoundingClientRect();
+  if (sc.width !== Math.round(r.width * dpr)) { sc.width = Math.round(r.width * dpr); sc.height = Math.round(r.height * dpr); }
+  sx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const w = r.width, h = r.height;
+  sx.clearRect(0, 0, w, h);
+  const css = getComputedStyle(document.documentElement);
+  [["--b", 1], ["--a", 0]].forEach(([v, ch]) => {
+    sx.strokeStyle = css.getPropertyValue(v).trim(); sx.lineWidth = 1.6; sx.beginPath();
+    for (let i = 0; i < HIST; i++) {
+      const lv = hist[((hpos + i) % HIST) * 2 + ch] / 255, x = i / (HIST - 1) * w, y = h - 6 - lv * (h - 12);
+      i ? sx.lineTo(x, y) : sx.moveTo(x, y);
+    }
+    sx.stroke();
+  });
+}
+
+// ---- run -----------------------------------------------------------------------------------
+let last = performance.now(), acc = 0;
+function frame(now) {
+  acc += Math.min(now - last, 200); last = now;
+  while (acc >= 10) {
+    engStep(S, playing.p, chosenIds());
+    hist[hpos * 2] = S.a; hist[hpos * 2 + 1] = S.b; hpos = (hpos + 1) % HIST;
+    acc -= 10;
+  }
+  drawScene(); drawScope();
+  requestAnimationFrame(frame);
+}
+$("colours").addEventListener("change", layout);
+window.addEventListener("resize", layout);
+layout(); refreshChoice();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

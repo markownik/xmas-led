@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas light driver: what to solder where</title>
+<style>
+  body { font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1b1f24; background: #f6f7f9; margin: 0; }
+  main { max-width: 1180px; margin: 0 auto; padding: 22px 20px 40px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p.lead { margin: 0 0 14px; color: #4a5361; max-width: 70ch; }
+  .card { background: #fff; border: 1px solid #dde1e7; border-radius: 10px; padding: 10px 12px; }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .board { fill: #2f7d52; stroke: #205a3a; stroke-width: 0.15; }
+  .pad { fill: #e0bd55; }
+  .hole { fill: #14301f; }
+  .silk { fill: #fff; opacity: .8; text-anchor: middle; dominant-baseline: central; font-weight: 600; }
+  .silkmark { fill: #fff; opacity: .9; }
+  .part { cursor: pointer; }
+  .part .body { fill: var(--c); stroke: #1b1f24; stroke-width: 0.12; }
+  .part .body.see { fill-opacity: .55; }
+  .part .base { fill: #3a3f46; stroke: #1b1f24; stroke-width: 0.12; }
+  .part .metal { fill: #eef0f3; opacity: .85; }
+  .part .mark { fill: #23272d; }
+  .part .dot { fill: #fff; }
+  .part .cap { fill: #fafbfc; stroke: #1b1f24; stroke-width: 0.12; }
+  .part .pin { fill: #e0bd55; }
+  .part .wire { stroke: #8d949e; stroke-width: 1.3; stroke-linecap: round; fill: none; }
+  .part .plus, .part .minus { fill: #fff; font-size: 1.9px; font-weight: 700; text-anchor: middle; }
+  .part text.in { fill: #1b1f24; text-anchor: middle; dominant-baseline: central; }
+  .part text.in.light { fill: #fff; }
+  .ref { font-weight: 700; }
+  .lbl .halo { stroke: #fff; stroke-width: 0.5; fill: none; opacity: .75; stroke-linejoin: round; }
+  .lbl .lead { stroke: #1b1f24; stroke-width: 0.17; fill: none; stroke-linejoin: round; }
+  .lbl .end { fill: #1b1f24; stroke: #fff; stroke-width: 0.1; }
+  .lbl .chip { fill: var(--c); stroke: #1b1f24; stroke-width: 0.08; }
+  .lbl text { font-size: 1.25px; fill: #1b1f24; }
+  .lbl text.val { font-size: 1.1px; fill: #3b4350; }
+  svg.dim .part:not(.sel), svg.dim .lbl:not(.sel) { opacity: .2; }
+  .part.sel .body, .part.sel .base { stroke: #fff; stroke-width: 0.32; }
+  .part.done, .lbl.done { opacity: .38; }
+  table { border-collapse: collapse; width: 100%; margin-top: 14px; background: #fff; border: 1px solid #dde1e7; border-radius: 10px; overflow: hidden; }
+  th, td { text-align: left; vertical-align: top; padding: 7px 10px; border-top: 1px solid #e8ebf0; }
+  th { border-top: 0; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: #5a6472; background: #f1f3f6; }
+  td.n { color: #5a6472; }
+  td:nth-child(3) { white-space: nowrap; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: #f4f7fb; }
+  tbody tr.sel { background: #fff4cc; }
+  tbody tr.done td { color: #8a929e; }
+  .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 1px solid #1b1f24; margin-right: 7px; vertical-align: -1px; }
+  .note { margin-top: 14px; padding: 10px 14px; border-left: 4px solid #e8a23a; background: #fff8e8; border-radius: 6px; max-width: 80ch; }
+  .fine { color: #5a6472; font-size: 13px; max-width: 80ch; }
+  @media print { body { background: #fff; } tbody tr { cursor: auto; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Christmas light driver: what to solder where</h1>
+<p class="lead">Top side of the board, USB plug on the left, the way the white print on the board reads.
+Solder in the order of the table: flat parts first, tall ones last. Click a row or a part to light it up; tick a row when it is done.</p>
+<div class="card">
+<svg viewBox="83 86.6 71 27.4" role="img" aria-label="Board with every part drawn in its place">
+<rect class="board" x="100" y="92.5" width="51" height="15" rx="1"/>
+<text class="silk" x="129" y="93.6" font-size="0.92" transform="rotate(-0 129 93.6)">UPDI</text>
+<text class="silk" x="117.3" y="95.9" font-size="1.035" transform="rotate(-0 117.3 95.9)">5V</text>
+<text class="silk" x="149" y="100" font-size="1.035" transform="rotate(-90 149 100)">LED</text>
+<text class="silk" x="131.8" y="95.3" font-size="1.15" transform="rotate(-0 131.8 95.3)">MODE</text>
+<polygon class="silkmark" points="105.25,104.502 105.59,104.972 104.91,104.972"/>
+<polygon class="silkmark" points="140.75,101.99 140.51,101.66 140.99,101.66"/>
+<polygon class="silkmark" points="140.75,94.99 140.51,94.66 140.99,94.66"/>
+<polygon class="silkmark" points="122.33,102.6 122,102.84 122,102.36"/>
+<rect class="hole" x="102.4" y="101.65" width="1.2" height="1.2" rx="0.6"/>
+<rect class="hole" x="102.4" y="97.15" width="1.2" height="1.2" rx="0.6"/>
+<rect class="pad" x="104" y="103" width="2.5" height="1" rx="0.25"/>
+<rect class="pad" x="104" y="100.5" width="2.5" height="1" rx="0.25"/>
+<rect class="pad" x="104" y="98.5" width="2.5" height="1" rx="0.25"/>
+<rect class="pad" x="104" y="96" width="2.5" height="1" rx="0.25"/>
+<rect class="pad" x="101.1" y="105.15" width="3.8" height="1.4" rx="0.7"/>
+<rect class="hole" x="101.75" y="105.4" width="2.5" height="0.9" rx="0.45"/>
+<rect class="pad" x="101.1" y="93.45" width="3.8" height="1.4" rx="0.7"/>
+<rect class="hole" x="101.75" y="93.7" width="2.5" height="0.9" rx="0.45"/>
+<rect class="pad" x="140.4" y="102.25" width="1.325" height="0.6" rx="0.15"/>
+<rect class="pad" x="140.4" y="103.2" width="1.325" height="0.6" rx="0.15"/>
+<rect class="pad" x="140.4" y="104.15" width="1.325" height="0.6" rx="0.15"/>
+<rect class="pad" x="142.675" y="104.15" width="1.325" height="0.6" rx="0.15"/>
+<rect class="pad" x="142.675" y="103.2" width="1.325" height="0.6" rx="0.15"/>
+<rect class="pad" x="142.675" y="102.25" width="1.325" height="0.6" rx="0.15"/>
+<rect class="pad" x="140.4" y="95.25" width="1.325" height="0.6" rx="0.15"/>
+<rect class="pad" x="140.4" y="96.2" width="1.325" height="0.6" rx="0.15"/>
+<rect class="pad" x="140.4" y="97.15" width="1.325" height="0.6" rx="0.15"/>
+<rect class="pad" x="142.675" y="97.15" width="1.325" height="0.6" rx="0.15"/>
+<rect class="pad" x="142.675" y="96.2" width="1.325" height="0.6" rx="0.15"/>
+<rect class="pad" x="142.675" y="95.25" width="1.325" height="0.6" rx="0.15"/>
+<rect class="pad" x="122.595" y="101.5" width="0.6" height="1.95" rx="0.15"/>
+<rect class="pad" x="123.865" y="101.5" width="0.6" height="1.95" rx="0.15"/>
+<rect class="pad" x="125.135" y="101.5" width="0.6" height="1.95" rx="0.15"/>
+<rect class="pad" x="126.405" y="101.5" width="0.6" height="1.95" rx="0.15"/>
+<rect class="pad" x="126.405" y="96.55" width="0.6" height="1.95" rx="0.15"/>
+<rect class="pad" x="125.135" y="96.55" width="0.6" height="1.95" rx="0.15"/>
+<rect class="pad" x="123.865" y="96.55" width="0.6" height="1.95" rx="0.15"/>
+<rect class="pad" x="122.595" y="96.55" width="0.6" height="1.95" rx="0.15"/>
+<rect class="pad" x="115.1" y="100.525" width="1.3" height="1.75" rx="0.325"/>
+<rect class="pad" x="118.2" y="100.525" width="1.3" height="1.75" rx="0.325"/>
+<rect class="pad" x="115.1" y="97.725" width="1.3" height="1.75" rx="0.325"/>
+<rect class="pad" x="118.2" y="97.725" width="1.3" height="1.75" rx="0.325"/>
+<rect class="pad" x="137.5" y="104.6" width="1.2" height="1.4" rx="0.3"/>
+<rect class="pad" x="135.5" y="104.6" width="1.2" height="1.4" rx="0.3"/>
+<rect class="pad" x="137.5" y="94" width="1.2" height="1.4" rx="0.3"/>
+<rect class="pad" x="135.5" y="94" width="1.2" height="1.4" rx="0.3"/>
+<rect class="pad" x="120.2" y="99.4" width="1.4" height="1.2" rx="0.3"/>
+<rect class="pad" x="120.2" y="101.4" width="1.4" height="1.2" rx="0.3"/>
+<rect class="pad" x="117" y="104.9" width="1.2" height="1.4" rx="0.3"/>
+<rect class="pad" x="119" y="104.9" width="1.2" height="1.4" rx="0.3"/>
+<rect class="pad" x="120.875" y="104.875" width="1.175" height="1.45" rx="0.294"/>
+<rect class="pad" x="122.95" y="104.875" width="1.175" height="1.45" rx="0.294"/>
+<rect class="pad" x="135.905" y="101.6" width="1.55" height="1.3" rx="0.325"/>
+<rect class="pad" x="127.945" y="101.6" width="1.55" height="1.3" rx="0.325"/>
+<rect class="pad" x="135.905" y="97.1" width="1.55" height="1.3" rx="0.325"/>
+<rect class="pad" x="127.945" y="97.1" width="1.55" height="1.3" rx="0.325"/>
+<rect class="pad" x="110.2" y="100.95" width="1.6" height="3.5" rx="0.4"/>
+<rect class="pad" x="110.2" y="95.55" width="1.6" height="3.5" rx="0.4"/>
+<rect class="pad" x="119.505" y="93.45" width="1.7" height="1.7" rx="0"/>
+<rect class="hole" x="119.855" y="93.8" width="1" height="1" rx="0.5"/>
+<rect class="pad" x="122.045" y="93.45" width="1.7" height="1.7" rx="0.85"/>
+<rect class="hole" x="122.395" y="93.8" width="1" height="1" rx="0.5"/>
+<rect class="pad" x="124.585" y="93.45" width="1.7" height="1.7" rx="0.85"/>
+<rect class="hole" x="124.935" y="93.8" width="1" height="1" rx="0.5"/>
+<rect class="pad" x="147.925" y="96.625" width="2.15" height="2.15" rx="0.537"/>
+<rect class="hole" x="148.425" y="97.125" width="1.15" height="1.15" rx="0.575"/>
+<rect class="pad" x="147.925" y="101.225" width="2.15" height="2.15" rx="1.075"/>
+<rect class="hole" x="148.425" y="101.725" width="1.15" height="1.15" rx="0.575"/>
+<g class="part" data-step="0" style="--c:#c9ced6"><title>J1: USB-A plug</title><rect class="body" x="85.3" y="94" width="18.8" height="12" rx="0.5"/><text class="in" x="92.6" y="99.85" font-size="1.3"><tspan class="ref">J1</tspan></text><text class="in" x="92.6" y="101.235" font-size="1.04">USB plug</text></g>
+<g class="part" data-step="1" style="--c:#f2a03d"><title>Q2: AO6608 transistor pair</title><rect class="body" x="141.4" y="102.05" width="1.6" height="2.9" rx="0.2"/><circle class="dot" cx="141.95" cy="102.6" r="0.28"/></g>
+<g class="part" data-step="1" style="--c:#f2a03d"><title>Q1: AO6608 transistor pair</title><rect class="body" x="141.4" y="95.05" width="1.6" height="2.9" rx="0.2"/><circle class="dot" cx="141.95" cy="95.6" r="0.28"/></g>
+<g class="part" data-step="2" style="--c:#5b6470"><title>U1: ATtiny402 microcontroller</title><rect class="body" x="122.35" y="98.05" width="4.9" height="3.9" rx="0.2"/><circle class="dot" cx="122.9" cy="101.4" r="0.28"/><text class="in light" x="124.8" y="99.4" font-size="1.0"><tspan class="ref">U1</tspan></text><text class="in light" x="124.8" y="100.5" font-size="0.8">ATtiny402</text></g>
+<g class="part" data-step="3" style="--c:#e8554e"><title>R2: 1 Ω resistor</title><rect class="body" x="115.7" y="100.6" width="3.2" height="1.6" rx="0.15"/><rect class="metal" x="115.7" y="100.6" width="0.5" height="1.6" rx="0"/><rect class="metal" x="118.4" y="100.6" width="0.5" height="1.6" rx="0"/></g>
+<g class="part" data-step="3" style="--c:#e8554e"><title>R1: 1 Ω resistor</title><rect class="body" x="115.7" y="97.8" width="3.2" height="1.6" rx="0.15"/><rect class="metal" x="115.7" y="97.8" width="0.5" height="1.6" rx="0"/><rect class="metal" x="118.4" y="97.8" width="0.5" height="1.6" rx="0"/></g>
+<g class="part" data-step="4" style="--c:#4aa3df"><title>R4: 100 kΩ resistor</title><rect class="body" x="136.1" y="104.675" width="2" height="1.25" rx="0.15"/><rect class="metal" x="136.1" y="104.675" width="0.35" height="1.25" rx="0"/><rect class="metal" x="137.75" y="104.675" width="0.35" height="1.25" rx="0"/></g>
+<g class="part" data-step="4" style="--c:#4aa3df"><title>R3: 100 kΩ resistor</title><rect class="body" x="136.1" y="94.075" width="2" height="1.25" rx="0.15"/><rect class="metal" x="136.1" y="94.075" width="0.35" height="1.25" rx="0"/><rect class="metal" x="137.75" y="94.075" width="0.35" height="1.25" rx="0"/></g>
+<g class="part" data-step="5" style="--c:#9b7fe6"><title>R5: 10 kΩ resistor</title><rect class="body" x="120.275" y="100" width="1.25" height="2" rx="0.15"/><rect class="metal" x="120.275" y="100" width="1.25" height="0.35" rx="0"/><rect class="metal" x="120.275" y="101.65" width="1.25" height="0.35" rx="0"/></g>
+<g class="part" data-step="6" style="--c:#e77fb3"><title>R6: 10 Ω resistor</title><rect class="body" x="117.6" y="104.975" width="2" height="1.25" rx="0.15"/><rect class="metal" x="117.6" y="104.975" width="0.35" height="1.25" rx="0"/><rect class="metal" x="119.25" y="104.975" width="0.35" height="1.25" rx="0"/></g>
+<g class="part" data-step="7" style="--c:#d9bd8f"><title>C2: 1 µF capacitor</title><rect class="body" x="121.5" y="104.975" width="2" height="1.25" rx="0.15"/><rect class="metal" x="121.5" y="104.975" width="0.35" height="1.25" rx="0"/><rect class="metal" x="123.15" y="104.975" width="0.35" height="1.25" rx="0"/></g>
+<g class="part" data-step="8" style="--c:#e3e6ea"><title>SW1: Mode button</title><rect class="body" x="129.7" y="97" width="6" height="6" rx="0.4"/><circle class="cap" cx="132.7" cy="100" r="1.75"/><text class="in" x="132.7" y="100" font-size="0.95"><tspan class="ref">SW1</tspan></text></g>
+<g class="part" data-step="9" style="--c:#aeb4bd"><title>C1: 100 µF capacitor</title><rect class="base" x="107.7" y="96.7" width="6.6" height="6.6" rx="0.4"/><circle class="body" cx="111" cy="100" r="3.1"/><path class="mark" d="M108.043 99.07 A3.1 3.1 0 0 1 113.957 99.07 Z"/><text class="plus" x="106.8" y="103.6">+</text><text class="minus" x="106.8" y="97.7">−</text><text class="in" x="111" y="100.75" font-size="1.15"><tspan class="ref">C1</tspan></text><text class="in" x="111" y="101.993" font-size="0.92">100 µF</text></g>
+<g class="part" data-step="10" style="--c:#3c4148"><title>J2: Programming header, 3 pins</title><rect class="body see" x="119.085" y="93.03" width="7.62" height="2.54" rx="0.2"/><rect class="pin" x="120.035" y="93.98" width="0.64" height="0.64" rx="0"/><rect class="pin" x="122.575" y="93.98" width="0.64" height="0.64" rx="0"/><rect class="pin" x="125.115" y="93.98" width="0.64" height="0.64" rx="0"/></g>
+<g class="part" data-step="11" style="--c:#8d949e"><title>J3: LED string wires</title><path class="wire" d="M149 97.7 h4.2"/><circle class="body see" cx="149" cy="97.7" r="1.25"/><path class="wire" d="M149 102.3 h4.2"/><circle class="body see" cx="149" cy="102.3" r="1.25"/></g>
+<g class="lbl" data-step="1" style="--c:#f2a03d"><path class="halo" d="M142.65 103.5 L142.65 108.4 L143 109.1"/><path class="lead" d="M142.65 103.5 L142.65 108.4 L143 109.1"/><circle class="end" cx="142.65" cy="103.5" r="0.3"/><rect class="chip" x="140.4" y="109.65" width="0.9" height="0.9" rx="0.15"/><text class="ref" x="141.6" y="110.7">Q2</text><text class="val" x="140.4" y="112.05">AO6608</text></g>
+<g class="lbl" data-step="1" style="--c:#f2a03d"><path class="halo" d="M142.65 96.5 L142.65 91.6 L142 89.8"/><path class="lead" d="M142.65 96.5 L142.65 91.6 L142 89.8"/><circle class="end" cx="142.65" cy="96.5" r="0.3"/><rect class="chip" x="139.4" y="86.95" width="0.9" height="0.9" rx="0.15"/><text class="ref" x="140.6" y="88">Q1</text><text class="val" x="139.4" y="89.35">AO6608</text></g>
+<g class="lbl" data-step="3" style="--c:#e8554e"><path class="halo" d="M116.4 101.4 L116.4 108.4 L107.5 109.1"/><path class="lead" d="M116.4 101.4 L116.4 108.4 L107.5 109.1"/><circle class="end" cx="116.4" cy="101.4" r="0.3"/><rect class="chip" x="104.9" y="109.65" width="0.9" height="0.9" rx="0.15"/><text class="ref" x="106.1" y="110.7">R2</text><text class="val" x="104.9" y="112.05">1 Ω</text></g>
+<g class="lbl" data-step="3" style="--c:#e8554e"><path class="halo" d="M118.55 98.6 L118.55 91.6 L114.5 89.8"/><path class="lead" d="M118.55 98.6 L118.55 91.6 L114.5 89.8"/><circle class="end" cx="118.55" cy="98.6" r="0.3"/><rect class="chip" x="111.9" y="86.95" width="0.9" height="0.9" rx="0.15"/><text class="ref" x="113.1" y="88">R1</text><text class="val" x="111.9" y="89.35">1 Ω</text></g>
+<g class="lbl" data-step="4" style="--c:#4aa3df"><path class="halo" d="M137.1 105.3 L137.1 108.4 L136.5 109.1"/><path class="lead" d="M137.1 105.3 L137.1 108.4 L136.5 109.1"/><circle class="end" cx="137.1" cy="105.3" r="0.3"/><rect class="chip" x="133.9" y="109.65" width="0.9" height="0.9" rx="0.15"/><text class="ref" x="135.1" y="110.7">R4</text><text class="val" x="133.9" y="112.05">100 k</text></g>
+<g class="lbl" data-step="4" style="--c:#4aa3df"><path class="halo" d="M137.1 94.7 L137.1 91.6 L135.3 89.8"/><path class="lead" d="M137.1 94.7 L137.1 91.6 L135.3 89.8"/><circle class="end" cx="137.1" cy="94.7" r="0.3"/><rect class="chip" x="132.7" y="86.95" width="0.9" height="0.9" rx="0.15"/><text class="ref" x="133.9" y="88">R3</text><text class="val" x="132.7" y="89.35">100 k</text></g>
+<g class="lbl" data-step="5" style="--c:#9b7fe6"><path class="halo" d="M120.9 102 L120.53 103.6 L120.53 108.4 L120.5 109.1"/><path class="lead" d="M120.9 102 L120.53 103.6 L120.53 108.4 L120.5 109.1"/><circle class="end" cx="120.9" cy="102" r="0.3"/><rect class="chip" x="117.9" y="109.65" width="0.9" height="0.9" rx="0.15"/><text class="ref" x="119.1" y="110.7">R5</text><text class="val" x="117.9" y="112.05">10 k</text></g>
+<g class="lbl" data-step="6" style="--c:#e77fb3"><path class="halo" d="M118.6 105.6 L118.6 108.4 L114 109.1"/><path class="lead" d="M118.6 105.6 L118.6 108.4 L114 109.1"/><circle class="end" cx="118.6" cy="105.6" r="0.3"/><rect class="chip" x="111.4" y="109.65" width="0.9" height="0.9" rx="0.15"/><text class="ref" x="112.6" y="110.7">R6</text><text class="val" x="111.4" y="112.05">10 Ω</text></g>
+<g class="lbl" data-step="7" style="--c:#d9bd8f"><path class="halo" d="M122.5 105.6 L122.5 108.4 L127 109.1"/><path class="lead" d="M122.5 105.6 L122.5 108.4 L127 109.1"/><circle class="end" cx="122.5" cy="105.6" r="0.3"/><rect class="chip" x="124.4" y="109.65" width="0.9" height="0.9" rx="0.15"/><text class="ref" x="125.6" y="110.7">C2</text><text class="val" x="124.4" y="112.05">1 µF</text></g>
+<g class="lbl" data-step="10" style="--c:#3c4148"><path class="halo" d="M122.9 94.3 L122.9 91.6 L122.5 89.8"/><path class="lead" d="M122.9 94.3 L122.9 91.6 L122.5 89.8"/><circle class="end" cx="122.9" cy="94.3" r="0.3"/><rect class="chip" x="119.9" y="86.95" width="0.9" height="0.9" rx="0.15"/><text class="ref" x="121.1" y="88">J2</text><text class="val" x="119.9" y="89.35">header</text></g>
+<g class="lbl" data-step="11" style="--c:#8d949e"><path class="halo" d="M149 97.7 L149 91.6 L149.3 89.8"/><path class="lead" d="M149 97.7 L149 91.6 L149.3 89.8"/><circle class="end" cx="149" cy="97.7" r="0.3"/><rect class="chip" x="146.7" y="86.95" width="0.9" height="0.9" rx="0.15"/><text class="ref" x="147.9" y="88">J3</text><text class="val" x="146.7" y="89.35">LED wires</text></g>
+</svg>
+</div>
+<table>
+<thead><tr><th></th><th>#</th><th>Part</th><th>What it is</th><th>How to recognise it</th><th>How it goes on</th></tr></thead>
+<tbody>
+<tr data-step="0"><td><input type="checkbox" aria-label="step 1 done"></td><td class="n">1</td><td><span class="sw" style="background:#c9ced6"></span><b>J1</b></td><td>USB-A plug</td><td>The metal plug.</td><td>Flat on the board, pointing off the left edge. Its two pegs and two tabs drop into the holes. Solder the four small pads and both tabs, then do the 5 V check below.</td></tr>
+<tr data-step="1"><td><input type="checkbox" aria-label="step 2 done"></td><td class="n">2</td><td><span class="sw" style="background:#f2a03d"></span><b>Q1, Q2</b></td><td>AO6608 transistor pair</td><td>The two small parts with 6 legs.</td><td>Pin 1 mark at the upper left, at the small triangle on the board. Both the same way round.</td></tr>
+<tr data-step="2"><td><input type="checkbox" aria-label="step 3 done"></td><td class="n">3</td><td><span class="sw" style="background:#5b6470"></span><b>U1</b></td><td>ATtiny402 microcontroller</td><td>The chip with 8 legs.</td><td>Pin 1 dot at the lower left, at the small triangle on the board.</td></tr>
+<tr data-step="3"><td><input type="checkbox" aria-label="step 4 done"></td><td class="n">4</td><td><span class="sw" style="background:#e8554e"></span><b>R1, R2</b></td><td>1 Ω resistor</td><td>The two large resistors, marked 1R00.</td><td>Either way round.</td></tr>
+<tr data-step="4"><td><input type="checkbox" aria-label="step 5 done"></td><td class="n">5</td><td><span class="sw" style="background:#4aa3df"></span><b>R3, R4</b></td><td>100 kΩ resistor</td><td>Small, marked 1003.</td><td>Either way round.</td></tr>
+<tr data-step="5"><td><input type="checkbox" aria-label="step 6 done"></td><td class="n">6</td><td><span class="sw" style="background:#9b7fe6"></span><b>R5</b></td><td>10 kΩ resistor</td><td>Small, marked 1002.</td><td>Either way round. It stands upright between R2 and the chip.</td></tr>
+<tr data-step="6"><td><input type="checkbox" aria-label="step 7 done"></td><td class="n">7</td><td><span class="sw" style="background:#e77fb3"></span><b>R6</b></td><td>10 Ω resistor</td><td>Small, marked 10R0.</td><td>Either way round.</td></tr>
+<tr data-step="7"><td><input type="checkbox" aria-label="step 8 done"></td><td class="n">8</td><td><span class="sw" style="background:#d9bd8f"></span><b>C2</b></td><td>1 µF capacitor</td><td>Small, tan, no marking.</td><td>Either way round.</td></tr>
+<tr data-step="8"><td><input type="checkbox" aria-label="step 9 done"></td><td class="n">9</td><td><span class="sw" style="background:#e3e6ea"></span><b>SW1</b></td><td>Mode button</td><td>The 6 mm push button.</td><td>Either way round; it only fits two ways.</td></tr>
+<tr data-step="9"><td><input type="checkbox" aria-label="step 10 done"></td><td class="n">10</td><td><span class="sw" style="background:#aeb4bd"></span><b>C1</b></td><td>100 µF capacitor</td><td>The aluminium can.</td><td>Polarised. The black mark on top is minus and points to the top edge (the header side); the cut corners of its base point to the + mark.</td></tr>
+<tr data-step="10"><td><input type="checkbox" aria-label="step 11 done"></td><td class="n">11</td><td><span class="sw" style="background:#3c4148"></span><b>J2</b></td><td>Programming header, 3 pins</td><td>Only needed for programming.</td><td>Short pins through the board from this side, solder underneath.</td></tr>
+<tr data-step="11"><td><input type="checkbox" aria-label="step 12 done"></td><td class="n">12</td><td><span class="sw" style="background:#8d949e"></span><b>J3</b></td><td>LED string wires</td><td>The string&#x27;s two wires.</td><td>Either way round. Push through from this side, solder underneath, add a drop of hot glue.</td></tr>
+</tbody>
+</table>
+<p class="note"><b>5 V check after step 1.</b> Plug the board into the charger and measure between the two large pads
+where C1 will sit. The pad at the <b>+</b> mark (the lower one in this picture) must be +5 V against the other.
+If it reads &minus;5 V, stop: do not fit anything else.</p>
+<p class="fine">The codes on the resistors are the standard ones for these part numbers; I have not seen the actual parts.
+All resistors and C2 go either way round. Only C1, U1, Q1 and Q2 have a direction.
+Programming header, from the square pad: 5V, GND, UPDI.</p>
+</main>
+<script>
+const svg = document.querySelector("svg"), rows = [...document.querySelectorAll("tbody tr")];
+let sel = null;
+function pick(step) {
+  sel = sel === step ? null : step;
+  svg.classList.toggle("dim", sel !== null);
+  document.querySelectorAll("[data-step]").forEach(e => e.classList.toggle("sel", e.dataset.step === sel));
+}
+rows.forEach(r => {
+  r.addEventListener("click", e => { if (e.target.tagName !== "INPUT") pick(r.dataset.step); });
+  r.querySelector("input").addEventListener("change", e =>
+    document.querySelectorAll(`[data-step="${r.dataset.step}"]`).forEach(x => x.classList.toggle("done", e.target.checked)));
+});
+svg.querySelectorAll(".part").forEach(p => p.addEventListener("click", () => pick(p.dataset.step)));
+</script>
+</body>
+</html>
